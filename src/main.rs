@@ -1,7 +1,7 @@
-mod vec3;
-
 use std::fs::File;
 use std::io::{self, Write};
+
+use ray_tracer::color::{Color, write_color};
 
 fn main() -> io::Result<()> {
     let image_width = 256;
@@ -13,21 +13,16 @@ fn main() -> io::Result<()> {
     writeln!(file, "P3\n{} {}\n255", image_width, image_height)?;
 
     for i in 0..image_height {
-        println!("{}", format!("\rScan lines remaining: {}", (image_height - i) ));
+        println!("{}", format!("\rScan lines remaining: {}", (image_height - i)));
         for j in 0..image_width {
-            let r = i as f32 / (image_width - 1) as f32;
-            let g = j as f32 / (image_height - 1) as f32;
+            let r = i as f64 / (image_width - 1) as f64;
+            let g = j as f64 / (image_height - 1) as f64;
             let b = 0.0;
-
-            let ir = (r * 255.99) as u8;
-            let ig = (g * 255.99) as u8;
-            let ib = (b * 255.99) as u8;
-            writeln!(file, "{} {} {}", ir, ig, ib)?;
+            let pixel_color = Color::with_values(r, g, b);
+            write_color(&mut file, pixel_color).expect("Something went wrong");
         }
     }
     println!("Done.              \n");
 
-
     Ok(())
-
 }
