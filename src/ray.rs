@@ -1,5 +1,6 @@
 use crate::color::Color;
 use crate::hittable::{HitRecord, Hittable};
+use crate::interval::Interval;
 use crate::point3::Point3;
 use crate::vec3::{unit_vector, Vec3};
 
@@ -23,7 +24,7 @@ impl Ray {
 
     pub fn color(&self, world: &dyn Hittable) -> Color {
         let mut rec = HitRecord::new();
-        if world.hit(self, 0.0, f64::INFINITY, &mut rec) {
+        if world.hit(self, Interval::new(0.0, f64::INFINITY), &mut rec) {
             return 0.5 * (rec.normal + Color::with_values(1.0, 1.0, 1.0));
         }
         let unit_direction = unit_vector(self.direction);

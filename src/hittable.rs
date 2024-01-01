@@ -1,3 +1,4 @@
+use crate::interval::Interval;
 use crate::point3::Point3;
 use crate::ray::Ray;
 use crate::vec3::{dot, Vec3};
@@ -28,5 +29,5 @@ impl HitRecord {
 
 
 pub trait Hittable {
-    fn hit(&self, r: &Ray, t_min: f64, t_max: f64, rec: &mut HitRecord) -> bool;
+    fn hit(&self, r: &Ray, t: Interval, rec: &mut HitRecord) -> bool;
 }

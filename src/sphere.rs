@@ -1,4 +1,5 @@
 use crate::hittable::{HitRecord, Hittable};
+use crate::interval::Interval;
 use crate::point3::Point3;
 use crate::ray::Ray;
 use crate::vec3::dot;
@@ -19,7 +20,7 @@ impl Sphere {
 
 
 impl Hittable for Sphere {
-    fn hit(&self, r: &Ray, t_min: f64, t_max: f64, rec: &mut HitRecord) -> bool {
+    fn hit(&self, r: &Ray, t: Interval, rec: &mut HitRecord) -> bool {
         let oc = r.origin - self.center;
         let a = r.direction.len_squared();
         let half_b = dot(&oc, &r.direction);
@@ -31,9 +32,9 @@ impl Hittable for Sphere {
         let sqrt_d = discriminant.sqrt();
         let root = (-half_b - sqrt_d) / a;
 
-        if root <= t_min || t_max <= root {
+        if !t.surrounds(root) {
             let root = (-half_b + sqrt_d) / a;
-            if root <= t_min || t_max <= root { return false; }
+            if !t.surrounds(root) { return false; }
         }
 
         rec.t = root;
