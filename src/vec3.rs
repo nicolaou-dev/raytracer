@@ -181,9 +181,9 @@ pub fn cross(u: &Vec3, v: &Vec3) -> Vec3 {
 }
 
 #[inline]
-pub fn unit_vector(v: &Vec3) -> Vec3 {
+pub fn unit_vector(v: Vec3) -> Vec3 {
     let len = v.len();
-    *v / len
+    v / len
 }
 
 
