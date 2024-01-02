@@ -6,6 +6,7 @@ use crate::hittable::{HitRecord, Hittable};
 use crate::image::Image;
 use crate::interval::Interval;
 use crate::point3::Point3;
+use crate::random_double;
 use crate::ray::Ray;
 use crate::vec3::{unit_vector, Vec3};
 use crate::viewport::Viewport;
@@ -13,6 +14,7 @@ use crate::viewport::Viewport;
 pub struct Camera {
     pub aspect_ratio: f64,
     pub image: Image,
+    pub samples_per_pixel: u64,
     center: Point3,
     pixel00_loc: Point3,
     pixel_delta_u: Vec3,
@@ -20,15 +22,15 @@ pub struct Camera {
 }
 
 impl Camera {
-    pub fn new(aspect_ratio: f64, image_width: u64) -> Self {
-        Self::initialize(aspect_ratio, image_width)
+    pub fn new(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64) -> Self {
+        Self::initialize(aspect_ratio, image_width, samples_per_pixel)
     }
 
     pub fn with_defaults() -> Self {
-        Self::initialize(1.0, 100)
+        Self::initialize(1.0, 100, 10)
     }
 
-    pub fn initialize(aspect_ratio: f64, image_width: u64) -> Self {
+    pub fn initialize(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64) -> Self {
         let image = Image::new(aspect_ratio, image_width);
 
         let center = Point3::new();
@@ -48,6 +50,7 @@ impl Camera {
             pixel00_loc,
             pixel_delta_u,
             pixel_delta_v,
+            samples_per_pixel,
         }
     }
 
@@ -59,11 +62,12 @@ impl Camera {
         for j in 0..self.image.height {
             println!("{}", format!("\rScan lines remaining: {}", self.image.height - j));
             for i in 0..self.image.width {
-                let pixel_center = self.pixel00_loc + (i as f64 * self.pixel_delta_u) + (j as f64 * self.pixel_delta_v);
-                let ray_direction = pixel_center - self.center;
-                let ray = Ray::new(self.center, ray_direction);
-                let pixel_color = self.color(&ray, world);
-                write_color(&mut file, pixel_color).expect("Something went wrong");
+                let mut pixel_color = Color::new();
+                for _sample in 0..self.samples_per_pixel {
+                    let r = self.get_ray(i, j);
+                    pixel_color = pixel_color + self.color(&r, world);
+                }
+                write_color(&mut file, pixel_color, self.samples_per_pixel).expect("Something went wrong");
             }
         }
         println!("Done.              \n");
@@ -79,5 +83,20 @@ impl Camera {
         let unit_direction = unit_vector(r.direction);
         let a = 0.5 * (unit_direction.y() + 1.0);
         (1.0 - a) * Color::with_values(1.0, 1.0, 1.0) + a * Color::with_values(0.5, 0.7, 1.0)
+    }
+
+    fn get_ray(&self, i: u64, j: u64) -> Ray {
+        let pixel_center = self.pixel00_loc + (i as f64 * self.pixel_delta_u) + (j as f64 * self.pixel_delta_v);
+        let pixel_sample = pixel_center + self.pixel_sample_square();
+        let ray_origin = self.center;
+        let ray_direction = pixel_sample - ray_origin;
+
+        Ray::new(ray_origin, ray_direction)
+    }
+
+    fn pixel_sample_square(&self) -> Vec3 {
+        let px = -0.5 + random_double();
+        let py = -0.5 + random_double();
+        (px * self.pixel_delta_u) + (py * self.pixel_delta_v)
     }
 }
