@@ -8,7 +8,7 @@ pub struct Image {
 
 impl Image {
     pub fn new(aspect_ratio: f64, width: u64) -> Self {
-        let height = width / aspect_ratio as u64;
+        let height = (width as f64 / aspect_ratio) as u64;
         let height = max(height, 1);
 
         Self {

@@ -31,7 +31,7 @@ impl HittableList {
 impl Hittable for HittableList {
     fn hit(&self, r: &Ray, t: Interval, rec: &mut HitRecord) -> bool {
         let mut hit_anything = false;
-        let mut closest_so_far = t_max;
+        let mut closest_so_far = t.max;
         let mut temp_rec = HitRecord::new();
 
         for object in &self.objects {
