@@ -1,4 +1,6 @@
-use crate::hittable::{HitRecord, Hittable};
+use std::rc::Rc;
+
+use crate::hittable::{HitRecord, Hittable, Material};
 use crate::interval::Interval;
 use crate::point3::Point3;
 use crate::ray::Ray;
@@ -7,13 +9,15 @@ use crate::vec3::dot;
 pub struct Sphere {
     center: Point3,
     radius: f64,
+    mat: Rc<dyn Material>,
 }
 
 impl Sphere {
-    pub fn new(center: Point3, radius: f64) -> Self {
+    pub fn new(center: Point3, radius: f64, mat: Rc<dyn Material>) -> Self {
         Self {
             center,
             radius,
+            mat,
         }
     }
 }
@@ -42,6 +46,7 @@ impl Hittable for Sphere {
 
         let outward_normal = (rec.p - self.center) / self.radius;
         rec.set_face_normal(r, outward_normal);
+        rec.mat = Some(self.mat.clone());
 
         true
     }

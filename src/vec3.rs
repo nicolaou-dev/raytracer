@@ -1,6 +1,8 @@
 use std::fmt;
 use std::ops::{Add, AddAssign, Div, DivAssign, Index, IndexMut, Mul, MulAssign, Neg, Sub};
 
+use crate::{random_double, random_double_range};
+
 #[derive(Clone, Copy, Debug)]
 pub struct Vec3 {
     e: [f64; 3],
@@ -29,6 +31,19 @@ impl Vec3 {
 
     pub fn len_squared(&self) -> f64 {
         self.e[0].powi(2) + self.e[1].powi(2) + self.e[2].powi(2)
+    }
+
+    pub fn random() -> Vec3 {
+        return Self { e: [random_double(), random_double(), random_double()] };
+    }
+
+    pub fn random_range(min: f64, max: f64) -> Vec3 {
+        return Self { e: [random_double_range(min, max), random_double_range(min, max), random_double_range(min, max)] };
+    }
+
+    pub fn near_zero(&self) -> bool {
+        let s = 1e-8;
+        self.e[0].abs() < s && self.e[1].abs() < s && self.e[2].abs() < s
     }
 }
 
@@ -184,6 +199,32 @@ pub fn cross(u: &Vec3, v: &Vec3) -> Vec3 {
 pub fn unit_vector(v: Vec3) -> Vec3 {
     let len = v.len();
     v / len
+}
+
+#[inline]
+pub fn random_in_unit_sphere() -> Vec3 {
+    loop {
+        let p = Vec3::random_range(-1.0, 1.0);
+        if p.len_squared() < 1.0 {
+            return p;
+        }
+    }
+}
+
+
+#[inline]
+pub fn random_unit_vector() -> Vec3 {
+    unit_vector(random_in_unit_sphere())
+}
+
+#[inline]
+pub fn random_on_hemisphere(normal: &Vec3) -> Vec3 {
+    let on_unit_sphere = random_unit_vector();
+    if dot(&on_unit_sphere, normal) > 0.0 {
+        on_unit_sphere
+    } else {
+        -on_unit_sphere
+    }
 }
 
 

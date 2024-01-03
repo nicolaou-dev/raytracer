@@ -15,6 +15,10 @@ pub fn write_color<W: Write>(out: &mut W, pixel_color: Color, samples_per_pixel:
     let g = g * scale;
     let b = b * scale;
 
+    let r = linear_to_gamma(r);
+    let g = linear_to_gamma(g);
+    let b = linear_to_gamma(b);
+
     let intensity = Interval::new(0.000, 0.999);
 
     writeln!(
@@ -24,4 +28,8 @@ pub fn write_color<W: Write>(out: &mut W, pixel_color: Color, samples_per_pixel:
         (255.999 * intensity.clamp(g)) as i32,
         (255.999 * intensity.clamp(b)) as i32
     )
+}
+
+pub fn linear_to_gamma(linear_component: f64) -> f64 {
+    linear_component.sqrt()
 }

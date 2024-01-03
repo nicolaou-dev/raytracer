@@ -1,3 +1,4 @@
+use crate::color::Color;
 use crate::interval::Interval;
 use crate::point3::Point3;
 use crate::ray::Ray;
@@ -9,6 +10,8 @@ pub struct HitRecord {
     pub t: f64,
     pub front_face: bool,
     pub normal: Vec3,
+    pub mat: Option<Rc<dyn Material>>,
+
 }
 
 impl HitRecord {
@@ -18,6 +21,7 @@ impl HitRecord {
             normal: Vec3::new(),
             t: 0.0,
             front_face: false,
+            mat: None,
         }
     }
 
@@ -30,4 +34,8 @@ impl HitRecord {
 
 pub trait Hittable {
     fn hit(&self, r: &Ray, t: Interval, rec: &mut HitRecord) -> bool;
+}
+
+pub trait Material {
+    fn scatter(&self, r_in: &Ray, rec: &HitRecord, attenuation: &mut Color, scattered: &mut Ray) -> bool;
 }

@@ -8,13 +8,14 @@ use crate::interval::Interval;
 use crate::point3::Point3;
 use crate::random_double;
 use crate::ray::Ray;
-use crate::vec3::{unit_vector, Vec3};
+use crate::vec3::{random_unit_vector, unit_vector, Vec3};
 use crate::viewport::Viewport;
 
 pub struct Camera {
     pub aspect_ratio: f64,
     pub image: Image,
     pub samples_per_pixel: u64,
+    pub max_depth: u64,
     center: Point3,
     pixel00_loc: Point3,
     pixel_delta_u: Vec3,
@@ -22,15 +23,15 @@ pub struct Camera {
 }
 
 impl Camera {
-    pub fn new(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64) -> Self {
-        Self::initialize(aspect_ratio, image_width, samples_per_pixel)
+    pub fn new(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64, max_depth: u64) -> Self {
+        Self::initialize(aspect_ratio, image_width, samples_per_pixel, max_depth)
     }
 
     pub fn with_defaults() -> Self {
-        Self::initialize(1.0, 100, 10)
+        Self::initialize(1.0, 100, 10, 10)
     }
 
-    pub fn initialize(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64) -> Self {
+    pub fn initialize(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64, max_depth: u64) -> Self {
         let image = Image::new(aspect_ratio, image_width);
 
         let center = Point3::new();
@@ -51,9 +52,10 @@ impl Camera {
             pixel_delta_u,
             pixel_delta_v,
             samples_per_pixel,
+            max_depth,
         }
     }
-
+    
     pub fn render(&self, world: &dyn Hittable) -> io::Result<()> {
         let mut file = File::create("image.ppm")?;
 
@@ -65,7 +67,7 @@ impl Camera {
                 let mut pixel_color = Color::new();
                 for _sample in 0..self.samples_per_pixel {
                     let r = self.get_ray(i, j);
-                    pixel_color = pixel_color + self.color(&r, world);
+                    pixel_color = pixel_color + self.color(&r, self.max_depth, world);
                 }
                 write_color(&mut file, pixel_color, self.samples_per_pixel).expect("Something went wrong");
             }
@@ -75,10 +77,15 @@ impl Camera {
     }
 
 
-    pub fn color(&self, r: &Ray, world: &dyn Hittable) -> Color {
+    pub fn color(&self, r: &Ray, depth: u64, world: &dyn Hittable) -> Color {
         let mut rec = HitRecord::new();
-        if world.hit(r, Interval::new(0.0, f64::INFINITY), &mut rec) {
-            return 0.5 * (rec.normal + Color::with_values(1.0, 1.0, 1.0));
+
+        if depth <= 0 {
+            return Color::new();
+        }
+        if world.hit(r, Interval::new(0.001, f64::INFINITY), &mut rec) {
+            let direction = rec.normal + random_unit_vector();
+            return 0.5 * self.color(&Ray::new(rec.p, direction), depth - 1, world);
         }
         let unit_direction = unit_vector(r.direction);
         let a = 0.5 * (unit_direction.y() + 1.0);
