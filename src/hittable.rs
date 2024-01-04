@@ -1,10 +1,12 @@
+use std::rc::Rc;
+
 use crate::color::Color;
 use crate::interval::Interval;
 use crate::point3::Point3;
 use crate::ray::Ray;
 use crate::vec3::{dot, Vec3};
 
-#[derive(Copy, Clone)]
+#[derive(Clone)]
 pub struct HitRecord {
     pub p: Point3,
     pub t: f64,

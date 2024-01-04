@@ -8,21 +8,21 @@ pub struct Lambertian {
 }
 
 impl Lambertian {
-    fn new(albedo: Color) -> Self {
+    pub fn new(albedo: Color) -> Self {
         Self { albedo }
     }
 }
 
 
 impl Material for Lambertian {
-    fn scatter(&self, r_in: &Ray, rec: &HitRecord, attenuation: &mut Color, scattered: &mut Ray) -> bool {
+    fn scatter(&self, _r_in: &Ray, rec: &HitRecord, attenuation: &mut Color, scattered: &mut Ray) -> bool {
         let mut scatter_direction = rec.normal + random_unit_vector();
 
         if scatter_direction.near_zero() {
             scatter_direction =
                 rec.normal;
         }
-        
+
         *scattered = Ray::new(rec.p, scatter_direction);
         *attenuation = self.albedo;
         true

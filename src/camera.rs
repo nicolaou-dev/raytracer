@@ -8,7 +8,7 @@ use crate::interval::Interval;
 use crate::point3::Point3;
 use crate::random_double;
 use crate::ray::Ray;
-use crate::vec3::{random_unit_vector, unit_vector, Vec3};
+use crate::vec3::{unit_vector, Vec3};
 use crate::viewport::Viewport;
 
 pub struct Camera {
@@ -55,7 +55,7 @@ impl Camera {
             max_depth,
         }
     }
-    
+
     pub fn render(&self, world: &dyn Hittable) -> io::Result<()> {
         let mut file = File::create("image.ppm")?;
 
@@ -84,8 +84,15 @@ impl Camera {
             return Color::new();
         }
         if world.hit(r, Interval::new(0.001, f64::INFINITY), &mut rec) {
-            let direction = rec.normal + random_unit_vector();
-            return 0.5 * self.color(&Ray::new(rec.p, direction), depth - 1, world);
+            if let Some(ref material) = rec.mat {
+                let mut scattered = Ray::new(Point3::new(), Vec3::new());
+                let mut attenuation = Color::new();
+
+                if material.scatter(r, &rec, &mut attenuation, &mut scattered) {
+                    return attenuation * self.color(&scattered, depth - 1, world);
+                }
+                return Color::new();
+            }
         }
         let unit_direction = unit_vector(r.direction);
         let a = 0.5 * (unit_direction.y() + 1.0);
