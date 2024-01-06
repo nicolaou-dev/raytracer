@@ -4,17 +4,14 @@ use crate::hittable::{HitRecord, Hittable};
 use crate::interval::Interval;
 use crate::ray::Ray;
 
+#[derive(Default)]
 pub struct HittableList {
     objects: Vec<Rc<dyn Hittable>>,
 }
 
 impl HittableList {
-    pub fn new() -> Self {
-        Self { objects: Vec::new() }
-    }
-
-    pub fn with_object(object: Rc<dyn Hittable>) -> Self {
-        let mut list = Self::new();
+    pub fn new(object: Rc<dyn Hittable>) -> Self {
+        let mut list = Self::default();
         list.add(object);
         list
     }
@@ -32,7 +29,7 @@ impl Hittable for HittableList {
     fn hit(&self, r: &Ray, t: Interval, rec: &mut HitRecord) -> bool {
         let mut hit_anything = false;
         let mut closest_so_far = t.max;
-        let mut temp_rec = HitRecord::new();
+        let mut temp_rec = HitRecord::default();
 
         for object in &self.objects {
             if object.hit(r, Interval::new(t.min, closest_so_far), &mut temp_rec) {

@@ -34,10 +34,9 @@ impl Hittable for Sphere {
         if discriminant < 0.0 { return false; }
 
         let sqrt_d = discriminant.sqrt();
-        let root = (-half_b - sqrt_d) / a;
-
+        let mut root = (-half_b - sqrt_d) / a;
         if !t.surrounds(root) {
-            let root = (-half_b + sqrt_d) / a;
+            root = (-half_b + sqrt_d) / a;
             if !t.surrounds(root) { return false; }
         }
 
@@ -45,7 +44,7 @@ impl Hittable for Sphere {
         rec.p = r.at(rec.t);
 
         let outward_normal = (rec.p - self.center) / self.radius;
-        rec.set_face_normal(r, outward_normal);
+        rec.set_face_normal(r, &outward_normal);
         rec.mat = Some(self.mat.clone());
 
         true

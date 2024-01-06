@@ -27,21 +27,17 @@ impl Camera {
         Self::initialize(aspect_ratio, image_width, samples_per_pixel, max_depth)
     }
 
-    pub fn with_defaults() -> Self {
-        Self::initialize(1.0, 100, 10, 10)
-    }
-
     pub fn initialize(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64, max_depth: u64) -> Self {
         let image = Image::new(aspect_ratio, image_width);
 
-        let center = Point3::new();
+        let center = Point3::default();
         let focal_length = 1.0;
         let viewport = Viewport::new(2.0, &image);
 
 
         let pixel_delta_u = viewport.u / image.width as f64;
         let pixel_delta_v = viewport.v / image.height as f64;
-        let viewport_upper_left = center - Vec3::with_values(0.0, 0.0, focal_length) - viewport.u / 2.0 - viewport.v / 2.0;
+        let viewport_upper_left = center - Vec3::new(0.0, 0.0, focal_length) - viewport.u / 2.0 - viewport.v / 2.0;
         let pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
         Self {
@@ -64,7 +60,7 @@ impl Camera {
         for j in 0..self.image.height {
             println!("{}", format!("\rScan lines remaining: {}", self.image.height - j));
             for i in 0..self.image.width {
-                let mut pixel_color = Color::new();
+                let mut pixel_color = Color::default();
                 for _sample in 0..self.samples_per_pixel {
                     let r = self.get_ray(i, j);
                     pixel_color = pixel_color + self.color(&r, self.max_depth, world);
@@ -78,25 +74,26 @@ impl Camera {
 
 
     pub fn color(&self, r: &Ray, depth: u64, world: &dyn Hittable) -> Color {
-        let mut rec = HitRecord::new();
-
         if depth <= 0 {
-            return Color::new();
+            return Color::default();
         }
+
+        let mut rec = HitRecord::default();
+
         if world.hit(r, Interval::new(0.001, f64::INFINITY), &mut rec) {
-            if let Some(ref material) = rec.mat {
-                let mut scattered = Ray::new(Point3::new(), Vec3::new());
-                let mut attenuation = Color::new();
+            if let Some(material) = rec.mat.clone() {
+                let mut scattered = Ray::default();
+                let mut attenuation = Color::default();
 
                 if material.scatter(r, &rec, &mut attenuation, &mut scattered) {
                     return attenuation * self.color(&scattered, depth - 1, world);
                 }
-                return Color::new();
+                return Color::default();
             }
         }
         let unit_direction = unit_vector(r.direction);
         let a = 0.5 * (unit_direction.y() + 1.0);
-        (1.0 - a) * Color::with_values(1.0, 1.0, 1.0) + a * Color::with_values(0.5, 0.7, 1.0)
+        (1.0 - a) * Color::new(1.0, 1.0, 1.0) + a * Color::new(0.5, 0.7, 1.0)
     }
 
     fn get_ray(&self, i: u64, j: u64) -> Ray {
@@ -112,5 +109,11 @@ impl Camera {
         let px = -0.5 + random_double();
         let py = -0.5 + random_double();
         (px * self.pixel_delta_u) + (py * self.pixel_delta_v)
+    }
+}
+
+impl Default for Camera {
+    fn default() -> Self {
+        Self::initialize(1.0, 100, 10, 10)
     }
 }

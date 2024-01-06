@@ -3,19 +3,13 @@ use std::ops::{Add, AddAssign, Div, DivAssign, Index, IndexMut, Mul, MulAssign, 
 
 use crate::{random_double, random_double_range};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Vec3 {
     e: [f64; 3],
 }
 
 impl Vec3 {
-    // Default constructor
-    pub fn new() -> Self {
-        Self { e: [0.0, 0.0, 0.0] }
-    }
-
-    // Parameterized constructor
-    pub fn with_values(e0: f64, e1: f64, e2: f64) -> Self {
+    pub fn new(e0: f64, e1: f64, e2: f64) -> Self {
         Self { e: [e0, e1, e2] }
     }
 
@@ -229,6 +223,14 @@ pub fn random_on_hemisphere(normal: &Vec3) -> Vec3 {
 
 pub fn reflect(v: &Vec3, n: &Vec3) -> Vec3 {
     *v - 2.0 * dot(v, n) * *n
+}
+
+#[inline]
+pub fn refract(uv: Vec3, n: Vec3, etai_over_etat: f64) -> Vec3 {
+    let cos_theta = dot(&(-uv), &n).min(1.0);
+    let r_out_perp = etai_over_etat * (uv + cos_theta * n);
+    let r_out_parallel = -((1.0 - r_out_perp.len_squared()).abs()).sqrt() * n;
+    r_out_perp + r_out_parallel
 }
 
 

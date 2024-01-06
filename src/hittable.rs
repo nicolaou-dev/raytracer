@@ -6,7 +6,7 @@ use crate::point3::Point3;
 use crate::ray::Ray;
 use crate::vec3::{dot, Vec3};
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct HitRecord {
     pub p: Point3,
     pub t: f64,
@@ -17,19 +17,12 @@ pub struct HitRecord {
 }
 
 impl HitRecord {
-    pub fn new() -> Self {
-        Self {
-            p: Point3::new(),
-            normal: Vec3::new(),
-            t: 0.0,
-            front_face: false,
-            mat: None,
-        }
-    }
-
-    pub fn set_face_normal(&mut self, r: &Ray, outward_normal: Vec3) {
-        self.front_face = dot(&r.direction, &outward_normal) < 0.0;
-        self.normal = if self.front_face { outward_normal } else { -outward_normal };
+    pub fn set_face_normal(&mut self, r: &Ray, outward_normal: &Vec3) {
+        self.front_face = dot(&r.direction, outward_normal) < 0.0;
+        match self.front_face {
+            true => self.normal = *outward_normal,
+            false => self.normal = -*outward_normal,
+        };
     }
 }
 
@@ -37,6 +30,7 @@ impl HitRecord {
 pub trait Hittable {
     fn hit(&self, r: &Ray, t: Interval, rec: &mut HitRecord) -> bool;
 }
+
 
 pub trait Material {
     fn scatter(&self, r_in: &Ray, rec: &HitRecord, attenuation: &mut Color, scattered: &mut Ray) -> bool;

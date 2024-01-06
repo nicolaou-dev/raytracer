@@ -13,6 +13,7 @@ pub mod hittable_list;
 pub mod interval;
 pub mod lambertian;
 pub mod metal;
+pub mod dielectric;
 
 pub fn degrees_to_radians(degrees: f64) -> f64 {
     degrees * std::f64::consts::PI / 180.0

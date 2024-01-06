@@ -19,8 +19,7 @@ impl Material for Lambertian {
         let mut scatter_direction = rec.normal + random_unit_vector();
 
         if scatter_direction.near_zero() {
-            scatter_direction =
-                rec.normal;
+            scatter_direction = rec.normal;
         }
 
         *scattered = Ray::new(rec.p, scatter_direction);
