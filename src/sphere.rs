@@ -1,7 +1,8 @@
 use std::rc::Rc;
 
-use crate::hittable::{HitRecord, Hittable, Material};
+use crate::hittable::{HitRecord, Hittable};
 use crate::interval::Interval;
+use crate::material::Material;
 use crate::point3::Point3;
 use crate::ray::Ray;
 use crate::vec3::dot;
@@ -9,11 +10,11 @@ use crate::vec3::dot;
 pub struct Sphere {
     center: Point3,
     radius: f64,
-    mat: Rc<dyn Material>,
+    mat: Rc<Material>,
 }
 
 impl Sphere {
-    pub fn new(center: Point3, radius: f64, mat: Rc<dyn Material>) -> Self {
+    pub fn new(center: Point3, radius: f64, mat: Rc<Material>) -> Self {
         Self {
             center,
             radius,

@@ -5,6 +5,7 @@ use crate::color::{Color, write_color};
 use crate::hittable::{HitRecord, Hittable};
 use crate::image::Image;
 use crate::interval::Interval;
+use crate::material::Scatter;
 use crate::point3::Point3;
 use crate::random_double;
 use crate::ray::Ray;
