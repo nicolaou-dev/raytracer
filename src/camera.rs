@@ -1,22 +1,24 @@
 use std::fs::File;
 use std::io::{self, Write};
 
+use crate::{degrees_to_radians, random_double};
 use crate::color::{Color, write_color};
 use crate::hittable::{HitRecord, Hittable};
 use crate::image::Image;
 use crate::interval::Interval;
 use crate::material::Scatter;
 use crate::point3::Point3;
-use crate::random_double;
 use crate::ray::Ray;
 use crate::vec3::{unit_vector, Vec3};
-use crate::viewport::Viewport;
 
 pub struct Camera {
     pub aspect_ratio: f64,
     pub image: Image,
     pub samples_per_pixel: u64,
     pub max_depth: u64,
+    pub vfov: f64,
+
+    // A point in 3D space from which all scene rays will originate. aka the eye point
     center: Point3,
     pixel00_loc: Point3,
     pixel_delta_u: Vec3,
@@ -24,21 +26,29 @@ pub struct Camera {
 }
 
 impl Camera {
-    pub fn new(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64, max_depth: u64) -> Self {
-        Self::initialize(aspect_ratio, image_width, samples_per_pixel, max_depth)
+    pub fn new(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64, max_depth: u64, vfov: f64) -> Self {
+        Self::initialize(aspect_ratio, image_width, samples_per_pixel, max_depth, vfov)
     }
 
-    pub fn initialize(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64, max_depth: u64) -> Self {
+    pub fn initialize(aspect_ratio: f64, image_width: u64, samples_per_pixel: u64, max_depth: u64, vfov: f64) -> Self {
         let image = Image::new(aspect_ratio, image_width);
 
         let center = Point3::default();
+        // The distance between the camera and the viewport center
         let focal_length = 1.0;
-        let viewport = Viewport::new(2.0, &image);
+        let theta = degrees_to_radians(vfov);
+        let h = (theta / 2.0).tan();
+        let viewport_height = 2.0 * h * focal_length;
+        let viewport_width = viewport_height * (image.width as f64 / image.height as f64);
 
+        // From the left edge to the right edge
+        let viewport_u = Vec3::new(viewport_width, 0.0, 0.0);
+        // From the upper edge to lower edge
+        let viewport_v = Vec3::new(0.0, -viewport_height, 0.0);
 
-        let pixel_delta_u = viewport.u / image.width as f64;
-        let pixel_delta_v = viewport.v / image.height as f64;
-        let viewport_upper_left = center - Vec3::new(0.0, 0.0, focal_length) - viewport.u / 2.0 - viewport.v / 2.0;
+        let pixel_delta_u = viewport_u / image.width as f64;
+        let pixel_delta_v = viewport_v / image.height as f64;
+        let viewport_upper_left = center - Vec3::new(0.0, 0.0, focal_length) - viewport_u / 2.0 - viewport_v / 2.0;
         let pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
         Self {
@@ -50,6 +60,7 @@ impl Camera {
             pixel_delta_v,
             samples_per_pixel,
             max_depth,
+            vfov,
         }
     }
 
@@ -93,7 +104,9 @@ impl Camera {
             }
         }
         let unit_direction = unit_vector(r.direction);
+        // Convert y to a value of 0 to 1
         let a = 0.5 * (unit_direction.y() + 1.0);
+        // When a = 0 we need white, when a = 1 we need blue. Otherwise we need a blend between white and blue
         (1.0 - a) * Color::new(1.0, 1.0, 1.0) + a * Color::new(0.5, 0.7, 1.0)
     }
 
@@ -115,6 +128,6 @@ impl Camera {
 
 impl Default for Camera {
     fn default() -> Self {
-        Self::initialize(1.0, 100, 10, 10)
+        Self::initialize(1.0, 100, 10, 10, 90.0)
     }
 }

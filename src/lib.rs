@@ -5,7 +5,6 @@ pub mod point3;
 pub mod color;
 pub mod ray;
 pub mod camera;
-pub mod viewport;
 pub mod image;
 pub mod hittable;
 pub mod sphere;
